@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samsung Galaxy S9 SM-G960U - FF Sensitivity Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .header-title p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .alert {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #3b82f6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert h3 {
+            font-size: 14px;
+            color: #93c5fd;
+            margin-bottom: 5px;
+        }
+
+        .alert p {
+            font-size: 12px;
+            color: #bfdbfe;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .settings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            color: #d1d5db;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-size: 12px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .checkbox-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .range-display {
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .range-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .bonus-text {
+            font-size: 11px;
+            color: #a78bfa;
+            margin-top: 5px;
+        }
+
+        .tips-card {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .tips-card h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .tips-card ul {
+            list-style: none;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .sens-bar {
+            margin-bottom: 15px;
+        }
+
+        .sens-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .sens-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sens-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .sens-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .sens-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .footer {
+            background: rgba(5, 150, 105, 0.2);
+            border: 1px solid rgba(5, 150, 105, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .breakdown-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .breakdown-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .breakdown-item {
+            font-size: 11px;
+            color: #9ca3af;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-title h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <div>
+                    <h1>🔷 Samsung Galaxy S9 SM-G960U</h1>
+                    <p>Premium FF Sensitivity Calculator 2025</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Screen</div>
+                    <div class="stat-value">5.8" QHD+</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Resolution</div>
+                    <div class="stat-value">2960×1440</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">PPI</div>
+                    <div class="stat-value">570 PPI</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Processor</div>
+                    <div class="stat-value">SD 845</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">RAM</div>
+                    <div class="stat-value">4GB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Boost</div>
+                    <div class="stat-value" id="totalBoost">+18%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert">
+            <h3>🏆 Flagship Device Optimization Active</h3>
+            <p>Your S9's Super AMOLED display and Snapdragon 845 provide excellent gaming performance! Settings optimized with <strong id="boostDisplay">+18% boost</strong> for competitive advantage.</p>
+        </div>
+
+        <div class="grid-2">
+            <!-- Settings Panel -->
+            <div class="settings-panel">
+                <div class="card">
+                    <div class="card-title">⚙️ Core Settings</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Game Mode</label>
+                        <select id="mode" onchange="calculate()">
+                            <option value="custom-room">🎯 Custom Room</option>
+                            <option value="clash-squad">⚔️ Clash Squad</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Play Style</label>
+                        <select id="playStyle" onchange="calculate()">
+                            <option value="aggressive">🔥 Aggressive</option>
+                            <option value="balanced">⚖️ Balanced</option>
+                            <option value="sniper">🎯 Sniper</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Finger Layout</label>
+                        <select id="fingerLayout" onchange="calculate()">
+                            <option value="2">👍 2-Finger</option>
+                            <option value="3">✌️ 3-Finger Claw</option>
+                            <option value="4">🤘 4-Finger Claw</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Drag Speed</label>
+                        <select id="dragSpeed" onchange="calculate()">
+                            <option value="slow">🐢 Slow</option>
+                            <option value="medium" selected>⚡ Medium</option>
+                            <option value="fast">🚀 Fast</option>
+                            <option value="veryfast">💨 Very Fast</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🎮 Advanced Features</div>
+                    
+                    <div class="checkbox-group">
+                        <label class="form-label">DPI Boost</label>
+                        <input type="checkbox" id="useDPI" onchange="toggleDPI()">
+                    </div>
+                    <div id="dpiRange" style="display: none;">
+                        <div class="range-display">
+                            <div class="range-info">
+                                <span>DPI: <span id="dpiValue">570</span></span>
+                                <span style="color: #60a5fa">+<span id="dpiDiff">0</span></span>
+                            </div>
+                            <input type="range" id="customDPI" min="570" max="870" value="570" oninput="updateDPI()">
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="form-label">Quick Weapon Switch</label>
+                        <input type="checkbox" id="quickSwitch" checked onchange="calculate()">
+                    </div>
+                    <div id="quickSwitchBonus" class="bonus-text">+4% faster reactions</div>
+
+                    <div class="checkbox-group">
+                        <label class="form-label">Auto Headshot Mode</label>
+                        <input type="checkbox" id="autoHeadshot" onchange="calculate()">
+                    </div>
+                    <div id="autoHeadshotBonus" style="display: none; font-size: 11px; color: #fbbf24; margin-top: 5px;">+6% headshot precision</div>
+
+                    <div class="checkbox-group">
+                        <label class="form-label">Drag Shoot</label>
+                        <input type="checkbox" id="dragShoot" checked onchange="calculate()">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="form-label">Aim Assist</label>
+                        <input type="checkbox" id="aimAssist" checked onchange="calculate()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fire Button: <span id="fireButtonValue">60</span>%</label>
+                        <input type="range" id="fireButton" min="40" max="80" value="60" oninput="updateFireButton()">
+                        <div id="fireButtonStatus" style="font-size: 11px; color: #6b7280; margin-top: 5px;">✅ Optimal for drag headshots</div>
+                    </div>
+                </div>
+
+                <div class="tips-card">
+                    <h4>💡 Pro Tips for Galaxy S9</h4>
+                    <ul>
+                        <li>• Enable Game Mode for optimal performance</li>
+                        <li>• Use "Balanced" graphics + "Ultra" FPS for 60Hz stable</li>
+                        <li>• Super AMOLED display: Reduce brightness to 70-80% to prevent burn-in</li>
+                        <li>• Fire button: 55-70% works best with curved screen edges</li>
+                        <li>• Keep device cool - Snapdragon 845 can heat up</li>
+                        <li>• Disable edge lighting during gameplay</li>
+                        <li>• Close Samsung background services before gaming</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div>
+                <div class="card">
+                    <div class="card-title">🎯 Your Optimized Settings</div>
+                    <p style="font-size: 12px; color: #9ca3af; margin-bottom: 15px;" id="configInfo">Custom Room • Aggressive • 2-Finger</p>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #ef4444">⚡ General</span>
+                            <span class="sens-value" id="sensGeneral">115</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #ef4444; width: 57%" id="barGeneral"></div>
+                        </div>
+                    </div>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #f97316">🎯 Red Dot</span>
+                            <span class="sens-value" id="sensRed">110</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #f97316; width: 55%" id="barRed"></div>
+                        </div>
+                    </div>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #eab308">🔍 2x Scope</span>
+                            <span class="sens-value" id="sensX2">105</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #eab308; width: 52%" id="barX2"></div>
+                        </div>
+                    </div>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #22c55e">🔭 4x Scope</span>
+                            <span class="sens-value" id="sensX4">95</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #22c55e; width: 47%" id="barX4"></div>
+                        </div>
+                    </div>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #a855f7">🎯 Sniper</span>
+                            <span class="sens-value" id="sensSniper">80</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #a855f7; width: 40%" id="barSniper"></div>
+                        </div>
+                    </div>
+
+                    <div class="sens-bar">
+                        <div class="sens-header">
+                            <span class="sens-label" style="color: #ec4899">👀 Free Look</span>
+                            <span class="sens-value" id="sensFree">100</span>
+                        </div>
+                        <div class="sens-bar-bg">
+                            <div class="sens-bar-fill" style="background: #ec4899; width: 50%" id="barFree"></div>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-card">
+                        <div class="breakdown-title">📊 HUD Recommendations</div>
+                        <div class="breakdown-item">
+                            • <strong>Fire Button:</strong> <span id="hudFireButton">60%</span> <span id="hudFireStatus">✅</span><br>
+                            • <strong>Scope Button:</strong> Near index finger (top-right)<br>
+                            • <strong>Transparency:</strong> 30-50% to leverage AMOLED contrast<br>
+                            • <strong>Drag Shoot:</strong> <span id="hudDragShoot">Enabled ✅</span><br>
+                            • <strong>Edge Touch:</strong> Disable to prevent accidental curved edge touches
+                        </div>
+                    </div>
+
+                    <div class="breakdown-card">
+                        <div class="breakdown-title">🧮 Calculation Breakdown:</div>
+                        <div class="breakdown-item" id="breakdown">
+                            • Base: Custom Room / Aggressive<br>
+                            • Finger: 2 (-5%)<br>
+                            <span style="color: #60a5fa">• Android: +12%</span><br>
+                            <span style="color: #60a5fa">• Flagship: +8%</span><br>
+                            • Drag: Medium (0%)<br>
+                            <span style="color: #a78bfa">• Quick Switch: +4%</span><br>
+                            <span style="color: #4ade80">• Drag Shoot: +5%</span><br>
+                            <span style="color: #60a5fa">• Aim Assist: +2%</span><br>
+                            <span style="color: #fbbf24; font-weight: bold">= Total: +18% Boost</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(59, 130, 246, 0.2); border-left: 4px solid #3b82f6; border-radius: 8px; padding: 12px; margin-top: 15px;">
+                        <p style="font-size: 12px; color: #bfdbfe;">
+                            <strong style="color: #60a5fa">⚡ Flagship Performance:</strong> Your S9's Super AMOLED display (570 PPI) + Snapdragon 845 provides excellent touch response and smooth gameplay. Settings optimized for precision!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <strong style="color: #4ade80">✅ SAMSUNG GALAXY S9 SM-G960U EDITION!</strong> Optimized FF sensitivity settings for this flagship device. 
+            Features: Premium hardware optimization, AMOLED display tuning, Snapdragon 845 performance boost! 📱🎯
+        </div>
+    </div>
+
+    <script>
+        // Device specs
+        const device = {
+            name: "Samsung Galaxy S9 SM-G960U",
+            screenSize: 5.8,
+            touchRate: 60, // Standard flagship touch rate
+            refreshRate: 60,
+            ram: 4,
+            defaultDPI: 570,
+            platform: "Android",
+            tier: "flagship"
+        };
+
+        // Base profiles
+        const baseProfiles = {
+            'custom-room': {
+                aggressive: { general: 100, red: 95, x2: 90, x4: 80, sniper: 65, free: 85 },
+                balanced: { general: 90, red: 85, x2: 80, x4: 70, sniper: 55, free: 75 },
+                sniper: { general: 80, red: 75, x2: 70, x4: 60, sniper: 45, free: 65 }
+            },
+            'clash-squad': {
+                aggressive: { general: 105, red: 100, x2: 95, x4: 85, sniper: 70, free: 90 },
+                balanced: { general: 95, red: 90, x2: 85, x4: 75, sniper: 60, free: 80 },
+                sniper: { general: 85, red: 80, x2: 75, x4: 65, sniper: 50, free: 70 }
+            }
+        };
+
+        const dragMultipliers = { slow: 0.90, medium: 1.0, fast: 1.10, veryfast: 1.18 };
+        const fingerMultipliers = { '2': 0.95, '3': 1.0, '4': 1.05 };
+
+        function toggleDPI() {
+            const useDPI = document.getElementById('useDPI').checked;
+            document.getElementById('dpiRange').style.display = useDPI ? 'block' : 'none';
+            calculate();
+        }
+
+        function updateDPI() {
+            const dpiValue = document.getElementById('customDPI').value;
+            document.getElementById('dpiValue').textContent = dpiValue;
+            document.getElementById('dpiDiff').textContent = dpiValue - device.defaultDPI;
+            calculate();
+        }
+
+        function updateFireButton() {
+            const value = document.getElementById('fireButton').value;
+            document.getElementById('fireButtonValue').textContent = value;
+            document.getElementById('hudFireButton').textContent = value + '%';
+            
+            const status = (value >= 50 && value <= 70) ? '✅ Optimal for drag headshots' : '⚠️ Not ideal';
+            const hudStatus = (value >= 50 && value <= 70) ? '✅' : '⚠️';
+            document.getElementById('fireButtonStatus').textContent = status;
+            document.getElementById('hudFireStatus').textContent = hudStatus;
+        }
+
+        function calculate() {
+            // Get values
+            const mode = document.getElementById('mode').value;
+            const playStyle = document.getElementById('playStyle').value;
+            const dragSpeed = document.getElementById('dragSpeed').value;
+            const fingerLayout = document.getElementById('fingerLayout').value;
+            const useDPI = document.getElementById('useDPI').checked;
+            const customDPI = parseInt(document.getElementById('customDPI').value);
+            const quickSwitch = document.getElementById('quickSwitch').checked;
+            const autoHeadshot = document.getElementById('autoHeadshot').checked;
+            const dragShoot = document.getElementById('dragShoot').checked;
+            const aimAssist = document.getElementById('aimAssist').checked;
+
+            // Show/hide bonus text
+            document.getElementById('quickSwitchBonus').style.display = quickSwitch ? 'block' : 'none';
+            document.getElementById('autoHeadshotBonus').style.display = autoHeadshot ? 'block' : 'none';
+            document.getElementById('hudDragShoot').textContent = dragShoot ? 'Enabled ✅' : 'Disabled ❌';
+
+            // Calculate multipliers
+            const effectiveDPI = useDPI ? customDPI : device.defaultDPI;
+            const dpiMultiplier = effectiveDPI / device.defaultDPI;
+            const platformCompensation = 1.12; // Android boost
+            const tierCompensation = 1.08; // Flagship device boost
+            const dragMult = dragMultipliers[dragSpeed];
+            const fingerMult = fingerMultipliers[fingerLayout];
+            const quickSwitchBonus = quickSwitch ? 1.04 : 1.0;
+            const autoHeadshotBonus = autoHeadshot ? 1.06 : 1.0;
+            const dragShootBonus = dragShoot ? 1.05 : 1.0;
+            const aimAssistBonus = aimAssist ? 1.02 : 1.0;
+
+            const deviceBoost = (device.touchRate / 60) * (device.refreshRate / 60) * (device.screenSize / 6.5);
+            const deviceMult = 0.88 + (deviceBoost * 0.12);
+
+            const finalMult = dragMult * fingerMult * deviceMult * dpiMultiplier * 
+                             platformCompensation * tierCompensation * quickSwitchBonus * 
+                             autoHeadshotBonus * dragShootBonus * aimAssistBonus;
+
+            // Get base values
+            const base = baseProfiles[mode][playStyle];
+
+            // Calculate sensitivities
+            const sens = {
+                general: Math.min(200, Math.max(85, Math.round(base.general * finalMult))),
+                red: Math.min(200, Math.max(80, Math.round(base.red * finalMult))),
+                x2: Math.min(200, Math.max(75, Math.round(base.x2 * finalMult))),
+                x4: Math.min(200, Math.max(65, Math.round(base.x4 * finalMult))),
+                sniper: Math.min(200, Math.max(50, Math.round(base.sniper * finalMult))),
+                free: Math.min(200, Math.max(70, Math.round(base.free * finalMult)))
+            };
+
+            // Update display
+            document.getElementById('sensGeneral').textContent = sens.general;
+            document.getElementById('sensRed').textContent = sens.red;
+            document.getElementById('sensX2').textContent = sens.x2;
+            document.getElementById('sensX4').textContent = sens.x4;
+            document.getElementById('sensSniper').textContent = sens.sniper;
+            document.getElementById('sensFree').textContent = sens.free;
+
+            // Update bars
+            document.getElementById('barGeneral').style.width = (sens.general / 200 * 100) + '%';
+            document.getElementById('barRed').style.width = (sens.red / 200 * 100) + '%';
+            document.getElementById('barX2').style.width = (sens.x2 / 200 * 100) + '%';
+            document.getElementById('barX4').style.width = (sens.x4 / 200 * 100) + '%';
+            document.getElementById('barSniper').style.width = (sens.sniper / 200 * 100) + '%';
+            document.getElementById('barFree').style.width = (sens.free / 200 * 100) + '%';
+
+            // Calculate total boost
+            const totalBoost = ((platformCompensation * tierCompensation * quickSwitchBonus * 
+                               autoHeadshotBonus * dragShootBonus * aimAssistBonus - 1) * 100).toFixed(0);
+
+            document.getElementById('totalBoost').textContent = '+' + totalBoost + '%';
+            document.getElementById('boostDisplay').textContent = '+' + totalBoost + '% boost';
+
+            // Update config info
+            const modeText = mode === 'custom-room' ? 'Custom Room' : 'Clash Squad';
+            const styleText = playStyle.charAt(0).toUpperCase() + playStyle.slice(1);
+            const dpiText = useDPI ? ` (DPI: ${customDPI})` : '';
+            document.getElementById('configInfo').textContent = `${modeText} • ${styleText} • ${fingerLayout}-Finger${dpiText}`;
+
+            // Update breakdown
+            const fingerPct = fingerLayout === '2' ? '-5%' : fingerLayout === '3' ? '0%' : '+5%';
+            const dragPct = ((dragMult - 1) * 100).toFixed(0);
+            const dpiPct = useDPI ? ((dpiMultiplier - 1) * 100).toFixed(1) : null;
+
+            let breakdown = `• Base: ${modeText} / ${styleText}<br>`;
+            breakdown += `• Finger: ${fingerLayout} (${fingerPct})<br>`;
+            breakdown += `<span style="color: #60a5fa">• Android: +12%</span><br>`;
+            breakdown += `<span style="color: #60a5fa">• Flagship: +8%</span><br>`;
+            breakdown += `• Drag: ${dragSpeed.charAt(0).toUpperCase() + dragSpeed.slice(1)} (${dragPct > 0 ? '+' : ''}${dragPct}%)<br>`;
+            if (dpiPct) breakdown += `<span style="color: #60a5fa">• DPI: +${dpiPct}%</span><br>`;
+            if (quickSwitch) breakdown += `<span style="color: #a78bfa">• Quick Switch: +4%</span><br>`;
+            if (autoHeadshot) breakdown += `<span style="color: #fbbf24">• Auto Headshot: +6%</span><br>`;
+            if (dragShoot) breakdown += `<span style="color: #4ade80">• Drag Shoot: +5%</span><br>`;
+            if (aimAssist) breakdown += `<span style="color: #60a5fa">• Aim Assist: +2%</span><br>`;
+            breakdown += `<span style="color: #fbbf24; font-weight: bold">= Total: +${totalBoost}% Boost</span>`;
+
+            document.getElementById('breakdown').innerHTML = breakdown;
+        }
+
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>
